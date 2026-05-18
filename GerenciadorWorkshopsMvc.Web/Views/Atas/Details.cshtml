@@ -1,0 +1,36 @@
+﻿@model AtaDto
+@{
+    ViewData["Title"] = "Detalhes da Ata";
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Ata #@Model.Id</span>
+        <h1 class="page-title mt-2">@Model.WorkshopNome</h1>
+        <div class="text-muted">@Model.WorkshopData.ToString("dd/MM/yyyy")</div>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="card-glass table-wrap">
+    <h5>Participantes</h5>
+    <table class="table table-hover mt-3">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nome</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var colaborador in Model.Colaboradores)
+        {
+            <tr>
+                <td>@colaborador.Id</td>
+                <td>@colaborador.Nome</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+

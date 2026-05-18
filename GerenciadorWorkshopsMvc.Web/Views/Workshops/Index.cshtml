@@ -1,0 +1,169 @@
+﻿@model GerenciadorWorkshopsMvc.Domain.ResponseModel<List<WorkshopDto>>
+@{
+    ViewData["Title"] = "Workshops";
+    var itens = Model.Dados ?? new List<WorkshopDto>();
+    var page = Model.Page ?? 1;
+    var pageSize = Model.PageSize ?? 10;
+    var total = Model.Total ?? 0;
+    var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+    var hasPrev = page > 1;
+    var hasNext = page < totalPages;
+}
+
+@functions {
+    private static int StartPage(int current, int totalPages)
+    {
+        var start = Math.Max(1, current - 2);
+        return Math.Min(start, Math.Max(1, totalPages - 4));
+    }
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Agenda</span>
+        <h1 class="page-title mt-2">Workshops</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-accent">Novo Workshop</a>
+</div>
+
+<div class="card-glass mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <input type="hidden" name="pageSize" value="@pageSize" />
+        <div class="col-md-5">
+            <label class="form-label">Nome</label>
+            <input name="nome" value="@ViewBag.Nome" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Data</label>
+            <input type="date" name="data" value="@ViewBag.Data" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" type="submit">Filtrar</button>
+        </div>
+    </form>
+</div>
+
+@{
+    var start = StartPage(page, totalPages);
+    var end = Math.Min(totalPages, start + 4);
+}
+
+<div class="page-nav-bar mb-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev)
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">Anterior</a>
+                }
+                else
+                {
+                    <span class="page-link">Anterior</span>
+                }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">@i</a>
+                </li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext)
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">Próximo</a>
+                }
+                else
+                {
+                    <span class="page-link">Próximo</span>
+                }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <input type="hidden" name="nome" value="@ViewBag.Nome" />
+        <input type="hidden" name="data" value="@ViewBag.Data" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+<div class="card-glass table-wrap">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Data</th>
+                <th>Descrição</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in itens)
+        {
+            <tr>
+                <td>@item.Nome</td>
+                <td>@item.DataRealizacao.ToString("dd/MM/yyyy")</td>
+                <td>@item.Descricao</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="page-nav-bar mt-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev)
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">Anterior</a>
+                }
+                else
+                {
+                    <span class="page-link">Anterior</span>
+                }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">@i</a>
+                </li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext)
+                {
+                    <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize" asp-route-nome="@ViewBag.Nome" asp-route-data="@ViewBag.Data">Próximo</a>
+                }
+                else
+                {
+                    <span class="page-link">Próximo</span>
+                }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <input type="hidden" name="nome" value="@ViewBag.Nome" />
+        <input type="hidden" name="data" value="@ViewBag.Data" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+

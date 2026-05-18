@@ -1,0 +1,43 @@
+﻿@model WorkshopCreateDto
+@{
+    ViewData["Title"] = "Novo Workshop";
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Cadastro</span>
+        <h1 class="page-title mt-2">Novo Workshop</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="card-glass col-lg-8">
+    <form asp-action="Create" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            <label asp-for="Nome" class="form-label"></label>
+            <input asp-for="Nome" class="form-control" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-4">
+            <label asp-for="DataRealizacao" class="form-label"></label>
+            <input asp-for="DataRealizacao" type="date" class="form-control" />
+            <span asp-validation-for="DataRealizacao" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Descricao" class="form-label"></label>
+            <textarea asp-for="Descricao" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Descricao" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-accent" type="submit">Salvar</button>
+        </div>
+    </form>
+</div>
+
+

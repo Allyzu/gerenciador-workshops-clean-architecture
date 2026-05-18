@@ -1,0 +1,43 @@
+﻿@model ColaboradorCreateDto
+@{
+    ViewData["Title"] = "Novo Colaborador";
+    var workshops = ViewBag.Workshops as List<WorkshopDto> ?? new();
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Cadastro</span>
+        <h1 class="page-title mt-2">Novo Colaborador</h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
+</div>
+
+<div class="card-glass col-lg-8">
+    <form asp-action="Create" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            <label asp-for="Nome" class="form-label"></label>
+            <input asp-for="Nome" class="form-control" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="WorkshopId" class="form-label">Workshop inicial (opcional)</label>
+            <select asp-for="WorkshopId" class="form-select">
+                <option value="">Sem workshop</option>
+                @foreach (var workshop in workshops)
+                {
+                    <option value="@workshop.Id">@workshop.Nome (@workshop.DataRealizacao.ToString("dd/MM/yyyy"))</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-accent" type="submit">Salvar</button>
+        </div>
+    </form>
+</div>
+
+

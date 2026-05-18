@@ -1,0 +1,114 @@
+﻿@model GerenciadorWorkshopsMvc.Domain.ResponseModel<List<ColaboradorDetailDto>>
+@{
+    ViewData["Title"] = "Colaboradores";
+    var itens = Model.Dados ?? new List<ColaboradorDetailDto>();
+    var page = Model.Page ?? 1;
+    var pageSize = Model.PageSize ?? 10;
+    var total = Model.Total ?? 0;
+    var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+    var hasPrev = page > 1;
+    var hasNext = page < totalPages;
+}
+
+@functions {
+    private static int StartPage(int current, int totalPages)
+    {
+        var start = Math.Max(1, current - 2);
+        return Math.Min(start, Math.Max(1, totalPages - 4));
+    }
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Equipe</span>
+        <h1 class="page-title mt-2">Colaboradores</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-accent">Novo Colaborador</a>
+</div>
+
+@{
+    var start = StartPage(page, totalPages);
+    var end = Math.Min(totalPages, start + 4);
+}
+
+<div class="page-nav-bar mb-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev) { <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize">Anterior</a> }
+                else { <span class="page-link">Anterior</span> }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a></li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext) { <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize">Próximo</a> }
+                else { <span class="page-link">Próximo</span> }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+<div class="card-glass table-wrap">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Workshops</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in itens)
+        {
+            <tr>
+                <td>@item.Nome</td>
+                <td>@string.Join(", ", item.Workshops.Select(w => w.Nome))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="page-nav-bar mt-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev) { <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize">Anterior</a> }
+                else { <span class="page-link">Anterior</span> }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a></li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext) { <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize">Próximo</a> }
+                else { <span class="page-link">Próximo</span> }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+

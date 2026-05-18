@@ -1,0 +1,142 @@
+﻿@model GerenciadorWorkshopsMvc.Domain.ResponseModel<List<AtaDto>>
+@{
+    ViewData["Title"] = "Atas";
+    var workshops = ViewBag.Workshops as List<WorkshopDto> ?? new();
+    var itens = Model.Dados ?? new List<AtaDto>();
+    var page = Model.Page ?? 1;
+    var pageSize = Model.PageSize ?? 10;
+    var total = Model.Total ?? 0;
+    var totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+    var hasPrev = page > 1;
+    var hasNext = page < totalPages;
+}
+
+@functions {
+    private static int StartPage(int current, int totalPages)
+    {
+        var start = Math.Max(1, current - 2);
+        return Math.Min(start, Math.Max(1, totalPages - 4));
+    }
+}
+
+<div class="page-header">
+    <div>
+        <span class="badge-soft">Documentação</span>
+        <h1 class="page-title mt-2">Atas</h1>
+    </div>
+</div>
+
+<div class="card-glass mb-3">
+    <h5 class="mb-3">Gerar ata automaticamente</h5>
+    <form asp-action="Create" method="post" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-md-8">
+            <label class="form-label">Workshop</label>
+            <select name="workshopId" class="form-select" required>
+                <option value="">Selecione...</option>
+                @foreach (var workshop in workshops)
+                {
+                    <option value="@workshop.Id">@workshop.Nome (@workshop.DataRealizacao.ToString("dd/MM/yyyy"))</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-accent w-100" type="submit">Gerar ata</button>
+        </div>
+    </form>
+</div>
+
+@{
+    var start = StartPage(page, totalPages);
+    var end = Math.Min(totalPages, start + 4);
+}
+
+<div class="page-nav-bar mb-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev) { <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize">Anterior</a> }
+                else { <span class="page-link">Anterior</span> }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a></li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext) { <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize">Próximo</a> }
+                else { <span class="page-link">Próximo</span> }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+<div class="card-glass table-wrap">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Workshop</th>
+                <th>Data</th>
+                <th>Colaboradores</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var ata in itens)
+        {
+            <tr>
+                <td>@ata.Id</td>
+                <td>@ata.WorkshopNome</td>
+                <td>@ata.WorkshopData.ToString("dd/MM/yyyy")</td>
+                <td>@ata.Colaboradores.Count</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@ata.Id" class="btn btn-sm btn-outline-secondary">Detalhes</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<div class="page-nav-bar mt-3">
+    <small class="text-muted">Total: @total registros</small>
+    <nav>
+        <ul class="pagination mb-0">
+            <li class="page-item @(hasPrev ? "" : "disabled")">
+                @if (hasPrev) { <a class="page-link" asp-action="Index" asp-route-page="@(page - 1)" asp-route-pageSize="@pageSize">Anterior</a> }
+                else { <span class="page-link">Anterior</span> }
+            </li>
+            @for (var i = start; i <= end; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">@i</a></li>
+            }
+            <li class="page-item @(hasNext ? "" : "disabled")">
+                @if (hasNext) { <a class="page-link" asp-action="Index" asp-route-page="@(page + 1)" asp-route-pageSize="@pageSize">Próximo</a> }
+                else { <span class="page-link">Próximo</span> }
+            </li>
+        </ul>
+    </nav>
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="page" value="1" />
+        <label class="small text-muted mb-0">Itens/página</label>
+        <select name="pageSize" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <option value="10" selected="@(pageSize == 10)">10</option>
+            <option value="20" selected="@(pageSize == 20)">20</option>
+            <option value="30" selected="@(pageSize == 30)">30</option>
+            <option value="50" selected="@(pageSize == 50)">50</option>
+        </select>
+    </form>
+</div>
+
+
